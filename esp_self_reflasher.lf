@@ -1,7 +1,6 @@
 [mapping:spi_flash_reflasher]
 archive: libspi_flash.a
 entries:
-    spi_flash_mmap (noflash)
     esp_flash_api (noflash)
     flash_mmap (noflash)
     cache_utils (noflash)

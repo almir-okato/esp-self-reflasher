@@ -1,0 +1,6 @@
+# Zephyr esp32s2 / esp32c3 / esp32c6 / esp32h2 devkit map
+# (partitions_0x*_default_4M.dtsi). Primary slot ends at 0x1e0000.
+# Name,   Type, SubType, Offset,   Size, Flags
+nvs,      data, nvs,     0x9000,   0x4000,
+phy_init, data, phy,     0xf000,   0x1000,
+factory,  app,  factory, 0x1e0000, 0x220000,

@@ -3,10 +3,14 @@ menu "Example Configuration"
     menu "Bootloader reflash configuration"
         config EXAMPLE_BOOTLOADER_UPGRADE_URL
             string "Bootloader bin url endpoint"
-            default "http://192.168.100.101:8070/mcuboot-esp32.bin"
+            default "http://192.168.100.101:8070/mcuboot-esp32.bin" if IDF_TARGET_ESP32
+            default "http://192.168.100.101:8070/mcuboot-esp32s2.bin" if IDF_TARGET_ESP32S2
+            default "http://192.168.100.101:8070/mcuboot-esp32s3.bin" if IDF_TARGET_ESP32S3
+            default "http://192.168.100.101:8070/mcuboot-esp32c3.bin" if IDF_TARGET_ESP32C3
+            default "http://192.168.100.101:8070/mcuboot-esp32c6.bin" if IDF_TARGET_ESP32C6
+            default "http://192.168.100.101:8070/mcuboot-esp32h2.bin" if IDF_TARGET_ESP32H2
             help
-                URL of server which hosts the bootloader binary
-                image.
+                URL of server which hosts the MCUboot Zephyr-port binary.
         config EXAMPLE_BOOTLOADER_DEST_ADDRESS
             hex "Bootloader region address"
             default 0x1000 if IDF_TARGET_ESP32 || IDF_TARGET_ESP32S2
@@ -15,25 +19,39 @@ menu "Example Configuration"
                 This address must match the bootloader address.
         config EXAMPLE_BOOTLOADER_DEST_MAX_SIZE
             hex "Bootloader region size"
-            default 0xF000
+            default 0xF000 if IDF_TARGET_ESP32 || IDF_TARGET_ESP32S2
+            default 0x10000
+            help
+                Zephyr boot partition: 60 KB when the bootloader starts at
+                0x1000, 64 KB when it starts at 0x0.
     endmenu
 
     menu "Application reflash configuration"
         config EXAMPLE_APP_UPGRADE_URL
             string "Application upgrade url endpoint"
-            default "http://192.168.100.101:8070/app_upd.bin"
+            default "http://192.168.100.101:8070/zephyr-hello-esp32.signed.bin" if IDF_TARGET_ESP32
+            default "http://192.168.100.101:8070/zephyr-hello-esp32s2.signed.bin" if IDF_TARGET_ESP32S2
+            default "http://192.168.100.101:8070/zephyr-hello-esp32s3.signed.bin" if IDF_TARGET_ESP32S3
+            default "http://192.168.100.101:8070/zephyr-hello-esp32c3.signed.bin" if IDF_TARGET_ESP32C3
+            default "http://192.168.100.101:8070/zephyr-hello-esp32c6.signed.bin" if IDF_TARGET_ESP32C6
+            default "http://192.168.100.101:8070/zephyr-hello-esp32h2.signed.bin" if IDF_TARGET_ESP32H2
             help
-                URL of server which hosts the firmware
-                image.
+                URL of the signed Zephyr application image (sysbuild output
+                zephyr.signed.bin).
         config EXAMPLE_APP_DEST_ADDRESS
             hex "Application region address"
-            default 0x110000
+            default 0x20000
             help
-                This address must match the expected region which the bootloader
-                will check for update.
+                Zephyr primary slot (slot0 / image-0) on the Espressif
+                devkit partition map. The image is installed here directly,
+                so MCUboot boots it without a swap.
         config EXAMPLE_APP_DEST_MAX_SIZE
             hex "Application region size"
-            default 0x100000
+            default 0x150000 if IDF_TARGET_ESP32 || IDF_TARGET_ESP32S3
+            default 0x1C0000
+            help
+                Primary slot size: 1344 KB on the dual-core AMP map, 1792 KB
+                on the single-core map.
     endmenu
 
     config EXAMPLE_SKIP_COMMON_NAME_CHECK

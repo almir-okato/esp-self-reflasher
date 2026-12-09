@@ -1,8 +1,9 @@
-# Name,     Type, SubType,     Offset,          Size, Flags
-nvs,        data, nvs,               ,        0x4000,
-otadata,    data, ota,               ,        0x2000,
-phy_init,   data, phy,               ,        0x1000,
-factory,    app,  factory,    0x10000,            1M,
-ota_0,      app,  ota_0,     0x110000,            1M,
-ota_1,      app,  ota_1,     0x210000,            1M,
-#storage,    data, spiffs,    0x510000,      0x180000,
+# Zephyr esp32 / esp32s3 devkit map (partitions_0x*_amp_4M.dtsi).
+# factory occupies the secondary slot. ota_0 stages downloads and does not
+# overlap the primary slot (0x20000, 0x150000) or the bootloader region.
+# Name,   Type, SubType, Offset,   Size, Flags
+nvs,      data, nvs,     0x9000,   0x4000,
+otadata,  data, ota,     0xd000,   0x2000,
+phy_init, data, phy,     0xf000,   0x1000,
+factory,  app,  factory, 0x170000, 0x150000,
+ota_0,    app,  ota_0,   0x2c0000, 0x140000,

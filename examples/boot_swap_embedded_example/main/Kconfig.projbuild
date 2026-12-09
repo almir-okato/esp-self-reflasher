@@ -8,10 +8,16 @@ menu "Example Configuration"
 
     config EXAMPLE_TARGET_BINARY_NAME
         string "Target reflashing image filename"
-        default "app_upd.merged.bin"
+        default "zephyr_hello_esp32.merged.bin" if IDF_TARGET_ESP32
+        default "zephyr_hello_esp32s2.merged.bin" if IDF_TARGET_ESP32S2
+        default "zephyr_hello_esp32s3.merged.bin" if IDF_TARGET_ESP32S3
+        default "zephyr_hello_esp32c3.merged.bin" if IDF_TARGET_ESP32C3
+        default "zephyr_hello_esp32c6.merged.bin" if IDF_TARGET_ESP32C6
+        default "zephyr_hello_esp32h2.merged.bin" if IDF_TARGET_ESP32H2
         help
-            Target binary that will be embedded and the copied to
-            the destination region.
+            Merged MCUboot and signed Zephyr image. It is embedded in
+            the running application and copied to the bootloader offset.
+            Build it with examples/zephyr/build_target_images.sh.
 
     config EXAMPLE_BIN_DEST_ADDRESS
         hex "Destination address"
@@ -21,6 +27,12 @@ menu "Example Configuration"
 
     config EXAMPLE_BIN_DEST_MAX_SIZE
         hex "Destination region size"
-        default 0x110000
+        default 0x16F000 if IDF_TARGET_ESP32
+        default 0x1DF000 if IDF_TARGET_ESP32S2
+        default 0x170000 if IDF_TARGET_ESP32S3
+        default 0x1E0000
+        help
+            Span from the bootloader offset through the end of the Zephyr
+            primary slot. The merged image must fit in this region.
 
 endmenu

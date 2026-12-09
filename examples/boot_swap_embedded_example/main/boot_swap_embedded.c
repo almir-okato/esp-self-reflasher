@@ -17,6 +17,8 @@
 
 #include "self_reflasher.h"
 
+extern esp_flash_t *esp_flash_default_chip;
+
 static const char *TAG = "boot_swap_embedded_example";
 extern const uint8_t bin_start[] asm(EXAMPLE_TARGET_BIN_START);
 extern const uint8_t bin_end[] asm(EXAMPLE_TARGET_BIN_END);
@@ -44,6 +46,18 @@ void app_main(void)
         .src_region = embedded_bin_region,
         .src_bin_size = embedded_bin_region.region_size
     };
+
+    /* Erase the whole span from the bootloader offset through the end of the
+     * primary slot. The merged image is shorter than that span, and a leftover
+     * MCUboot trailer at the end of the slot would make the new bootloader
+     * try to swap. */
+    err = esp_flash_erase_region(esp_flash_default_chip,
+                                 destination_region.region_address,
+                                 destination_region.region_size);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Erasing destination failed: %s", esp_err_to_name(err));
+        abort();
+    }
 
     err = esp_self_reflasher_directly_copy_to_region(&self_reflasher_config);
 
